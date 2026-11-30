@@ -80,32 +80,48 @@ const typeOf = async (page, sel) => {
   return clean(await el.innerText({ timeout: 2000 }).catch(() => ''));
 };
 
+/**
+ * 点「上一题 / 下一题」并等题号真的变化。
+ * 练习站点常有慢渲染或点击被吞的情况：只点一次就往下读会读到同一题，
+ * 采集就提前结束（表现为只采到 1~2 题）。这里点击后轮询题号，没变就重点。
+ */
+async function navTo(page, sel, dir, { attempts = 3, waitMs = 4000 } = {}) {
+  for (let i = 0; i < attempts; i++) {
+    const before = await typeOf(page, sel);
+    const btn = dir === 'next' ? nextBtn(page, sel) : prevBtn(page, sel);
+    if (!(await btn.count().catch(() => 0))) return null;
+    await btn.click({ timeout: 3000 }).catch(() => {});
+    const end = Date.now() + waitMs;
+    while (Date.now() < end) {
+      await page.waitForTimeout(250);
+      const now = await typeOf(page, sel);
+      if (now && now !== before) return now;
+    }
+  }
+  return null;
+}
+
 /** 翻到第 n 题（1 起） */
 export async function gotoQuestion(page, n, sel) {
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 30; i++) {
     const t = await typeOf(page, sel);
     if (!t) return false;
     if (new RegExp(`^${n}[.\\s]`).test(t)) return true;
     const cur = Number((t.match(/^(\d+)/) || [])[1] || 0);
-    const btn = cur > n ? prevBtn(page, sel) : nextBtn(page, sel);
-    if (!(await btn.count())) return false;
-    await btn.click().catch(() => {});
-    await page.waitForTimeout(450);
+    const moved = await navTo(page, sel, cur > n ? 'prev' : 'next');
+    if (!moved) return false;
   }
   return false;
 }
 
-/** 从当前题开始翻页采集，直到题干重复或按钮耗尽 */
+/** 从第 1 题开始翻页采集，直到题干重复或按钮耗尽 */
 export async function collectQuestions(page, sel, { max = 15, startAtFirst = true } = {}) {
   if (startAtFirst) {
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 30; i++) {
       const t = await typeOf(page, sel);
-      if (!t) break;
-      if (/^1[.\s]/.test(t)) break;
-      const btn = prevBtn(page, sel);
-      if (!(await btn.count())) break;
-      await btn.click().catch(() => {});
-      await page.waitForTimeout(400);
+      if (!t || /^1[.\s]/.test(t)) break;
+      const moved = await navTo(page, sel, 'prev');
+      if (!moved) break;
     }
   }
 
@@ -118,10 +134,8 @@ export async function collectQuestions(page, sel, { max = 15, startAtFirst = tru
     if (seen.has(key)) break;
     seen.add(key);
     questions.push({ index: questions.length, ...q });
-    const nb = nextBtn(page, sel);
-    if (!(await nb.count())) break;
-    await nb.click().catch(() => {});
-    await page.waitForTimeout(550);
+    const moved = await navTo(page, sel, 'next');
+    if (!moved) break;
   }
   return questions;
 }

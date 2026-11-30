@@ -5,6 +5,13 @@
 
 const LETTERS = /[A-Ha-h]/g;
 
+/**
+ * 填空题不做严格字数要求：平台标准答案有长有短（如「中国特色社会主义文化发展道路」
+ * 「最大限度团结一切可以团结的力量」都超过旧版的 12 字上限），按旧上限会把正确答案判废。
+ * 这里只留一个很宽松的上限，用来挡掉整句/解释，不干预正常短语。
+ */
+export const MAX_BLANK_CHARS = 30;
+
 function stripDecoration(raw) {
   return String(raw || '')
     .replace(/^[\s"'“”‘’【[(（]+/, '')
@@ -27,8 +34,8 @@ export function normalizeAnswer(raw, question) {
     const value = stripDecoration(text.split(/[\n;；]/)[0])
       .replace(/[。，,；;：:]+$/, '')
       .trim();
-    // 平台按短标准答案精确比对：超过 12 字基本必错，判为无效让调用方重试。
-    return value && value.length <= 12 ? { text: value } : null;
+    // 平台按字符串精确比对，但标准答案长短不一：只拒掉过长的整句，不卡正常短语。
+    return value && value.length <= MAX_BLANK_CHARS ? { text: value } : null;
   }
 
   const available = optionLabels(question);

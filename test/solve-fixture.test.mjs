@@ -107,7 +107,7 @@ await check('计数题：解析失败但部分成功时保留已解析结果', a
 
 await check('缓存里的超长填空答案不复用', async () => {
   const cache = loadCache(cfg);
-  putCached(cache, questions[2], { text: '很长'.repeat(10) });
+  putCached(cache, questions[2], { text: '很长'.repeat(20) });
   saveCache(cache);
   let calls2 = 0;
   const provider = {

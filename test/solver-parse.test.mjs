@@ -83,10 +83,17 @@ check('单选只取第一个合法字母', () => {
 });
 
 check('填空短答案可用', () => {
-  assert.deepEqual(normalizeAnswer('增强民族认同和团结', questions[2]), { text: '增强民族认同和团结' });
+  assert.deepEqual(normalizeAnswer('根本法', questions[2]), { text: '根本法' });
 });
 
-check('填空答案超过 12 字判为无效', () => {
+check('填空较长标准答案仍可用（不卡 12 字）', () => {
+  assert.deepEqual(
+    normalizeAnswer('中国特色社会主义文化发展道路', questions[2]),
+    { text: '中国特色社会主义文化发展道路' },
+  );
+});
+
+check('填空超长整句判为无效', () => {
   const value = normalizeAnswer('答'.repeat(80), questions[2]);
   assert.equal(value, null);
 });

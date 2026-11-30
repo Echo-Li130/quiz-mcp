@@ -3,7 +3,7 @@
  *
  * 对外只回答案与未解决清单；题目内容不离开本进程。
  */
-import { parseAnswerText, jsonAnswersToText, renderKey } from './parse.mjs';
+import { parseAnswerText, jsonAnswersToText, renderKey, MAX_BLANK_CHARS } from './parse.mjs';
 import { solveViaApi } from './api.mjs';
 import { openSolverPage, solveViaWeb } from './web.mjs';
 import { loadCache, getCached, putCached, saveCache } from './cache.mjs';
@@ -19,7 +19,7 @@ const chunk = (items, size) => {
 function usableAnswer(answer, question) {
   if (!answer) return false;
   if (question.kind === 'blank') {
-    return typeof answer.text === 'string' && answer.text.length > 0 && answer.text.length <= 12;
+    return typeof answer.text === 'string' && answer.text.length > 0 && answer.text.length <= MAX_BLANK_CHARS;
   }
   return Array.isArray(answer.labels) && answer.labels.length > 0;
 }

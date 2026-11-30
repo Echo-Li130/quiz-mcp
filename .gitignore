@@ -25,6 +25,25 @@ adapter/solver-thread.json
 adapter/batch*.log
 adapter/batch*.jsonl
 adapter/batch-run*.log
+
+# 运行日志 / 抓包 / 中间产物（含题目与答案，绝不提交）
+adapter/*.log
+adapter/*.jsonl
+adapter/*.out.log
+adapter/*.txt
+adapter/paper-*.json
+adapter/pending-*.json
+adapter/answer-bank.json
+adapter/bank-probe.json
+adapter/knowledge-study.json
+adapter/card-dump.json
+adapter/*-capture.json
+adapter/*-calls.json
+adapter/*-bodies.json
+adapter/click-requests.json
+adapter/history-api.json
+adapter/preview-api.json
+adapter/analysis-*.json
 *-result-*.json
 snap*.json
 *.png

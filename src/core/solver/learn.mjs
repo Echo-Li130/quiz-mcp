@@ -56,3 +56,21 @@ export function learnCorrections(cfg, items, questions) {
   saveCache(cache);
   return learned;
 }
+
+/**
+ * 按顺序对齐学习：解析页的题目顺序与试卷一致（都是 1..n），
+ * 数量对得上时直接按位置落库，比题干相似度更可靠（相似度会把答案错配到隔壁题）。
+ */
+export function learnByOrder(cfg, items, questions) {
+  if (!items.length || items.length !== questions.length) return 0;
+  const cache = loadCache(cfg);
+  let learned = 0;
+  for (let i = 0; i < questions.length; i += 1) {
+    const answer = normalizeAnswer(items[i].correctAnswer, questions[i]);
+    if (!answer) continue;
+    putCached(cache, questions[i], answer);
+    learned += 1;
+  }
+  saveCache(cache);
+  return learned;
+}
